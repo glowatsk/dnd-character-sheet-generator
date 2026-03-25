@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>D&amp;D Character Sheet — {{ .Name }}</title>
+<style>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    width: 8.5in;
+    background: #faf9f6;
+  }
+
+  /* ===== BASE RESETS ===== */
+  input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-family: inherit;
+    outline: none;
+  }
+
+  /* ===== SHARED PATTERNS ===== */
+  .lbl {
+    font-size: 7px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #555;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .dot.filled { background: #333; }
+  .dot.sm { width: 8px; height: 8px; }
+  .dot.diamond { border-radius: 0; transform: rotate(45deg); width: 7px; height: 7px; }
+  .grow { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .racial-traits-box { padding: 0; }
+  .racial-traits-box .title { margin-bottom: 0; padding: 1px 2px; }
+  .racial-traits-list { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; container-type: size; font-size: min(7px, 3.2cqh); line-height: 1.15; }
+  .racial-trait { flex: 1 1 auto; min-height: 0; padding: 0 2px; overflow: hidden; }
+  .spell-list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .spell-list .spell-card { flex: 1; min-height: 0; }
+
+  /* ===== PAGE CONTAINER ===== */
+  .page {
+    width: 8.5in;
+    height: 11in;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+  .header-name {
+    grid-row: 1 / 3;
+    border: 2px solid #444;
+    border-radius: 5px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .header-name input { font-size: 20px; font-weight: bold; text-align: center; }
+  .header-name .lbl { text-align: center; }
+  .header-banner {
+    grid-column: 2 / 4;
+    border: 2px solid #444;
+    border-radius: 5px;
+    padding: 4px 6px;
+  }
+  .header-banner input { font-size: 12px; text-align: center; }
+  .header-fields {
+    grid-column: 2 / 4;
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.6fr;
+    gap: 3px;
+  }
+  .hfield {
+    border: 1px solid #888;
+    border-radius: 3px;
+    padding: 2px 4px;
+    text-align: center;
+  }
+  .hfield input { font-size: 10px; text-align: center; }
+  .hfield .lbl { font-size: 6.5px; display: block; }
+
+  /* ===== MAIN 3-COLUMN GRID ===== */
+  .sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .col { display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+
+  /* ===== GENERIC BOX ===== */
+  .bx {
+    border: 1.5px solid #444;
+    border-radius: 5px;
+    padding: 4px 6px;
+    background: #fff;
+  }
+  .bx .title {
+    font-size: 8px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    color: #333;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .bx input { font-size: 11px; text-align: center; }
+
+
+  /* ===== STAT ROW (small boxes in a row) ===== */
+  .stat-row { display: grid; gap: 4px; }
+  .stat-row.c2 { grid-template-columns: 1fr 1fr; }
+  .stat-row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+
+
+  .stat-box {
+    border: 1.5px solid #444;
+    border-radius: 5px;
+    padding: 2px 3px;
+    text-align: center;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .stat-box .lbl { font-size: 7.5px; display: block; margin-bottom: 2px; }
+  .stat-box input { font-size: 16px; text-align: center; font-weight: bold; padding: 4px 0; }
+
+  /* ===== SPLIT BOX (Hit Dice Used/Total, Spell Points) ===== */
+  .stat-box.split-box { align-items: stretch; }
+  .split-pair { display: flex; gap: 4px; flex: 1; align-items: center; }
+  .split-half { flex: 1; text-align: center; }
+  .split-half .lbl { font-size: 6.5px; }
+  .split-half input { border-bottom: 1px solid #bbb; font-size: 12px; text-align: center; font-weight: bold; }
+
+  /* ===== ABILITY SCORE ===== */
+  .ability {
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 3px;
+    background: #fff;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 8px;
+    align-items: center;
+  }
+  .ability-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 65px;
+  }
+  .ability-left .name {
+    font-size: 6.5px;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #fff;
+    background: #333;
+    padding: 3px 4px;
+    border-radius: 3px 3px 0 0;
+    text-align: center;
+    width: 100%;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .ability-left .score-box {
+    border: 1.5px solid #333;
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .ability-left input.score { font-size: 22px; font-weight: bold; width: 50px; text-align: center; }
+  .ability-left .mod-circle {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid #333;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+  }
+  .ability-left .mod-circle input { font-size: 11px; width: 24px; text-align: center; }
+  .ability-skills { font-size: 7.5px; padding-top: 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .skill-line {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 2px;
+    padding: 1px 0;
+  }
+  .skill-line input {
+    border-bottom: 1px solid #bbb;
+    font-size: 8px;
+    width: 22px;
+    text-align: center;
+    padding: 0 1px;
+    flex-shrink: 0;
+  }
+  .skill-line span { text-transform: uppercase; color: #333; font-weight: normal; }
+
+  /* ===== ATTACKS TABLE ===== */
+  .atk-table { width: 100%; border-collapse: collapse; font-size: 9px; }
+  .atk-table th {
+    font-size: 7px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #555;
+    border-bottom: 1px solid #bbb;
+    padding: 2px 4px;
+    text-align: center;
+  }
+  .atk-table td { border-bottom: 1px solid #ddd; padding: 3px 4px; text-align: center; }
+  .atk-table input { font-size: 9px; text-align: center; }
+
+  /* ===== SPELL CARDS ===== */
+  .spell-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 4px 5px;
+    background: #fff;
+    gap: 0 4px;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+  .spell-card:nth-child(even) { background: #f6f5f2; }
+  .spell-card-inner { display: flex; flex-direction: column; }
+  .spell-card-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1.2fr 0.5fr;
+    gap: 2px 4px;
+  }
+  .spell-card-row .sc-lbl {
+    font-size: 5.5px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #888;
+  }
+  .spell-card-row input { border-bottom: 1px solid #ccc; font-size: 8px; padding: 3px 0; }
+  .spell-notes input { border-bottom: 1px solid #ddd; font-size: 7px; padding: 3px 0; color: #555; grid-column: 1 / -1; margin-top: 2px; }
+  .spell-conc {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    background: #fff;
+    grid-row: 1 / 4;
+    grid-column: 2;
+    align-self: center;
+  }
+  .spell-conc.filled { background: #333; }
+
+  /* ===== LEVEL BOX ===== */
+  .level-box {
+    flex: 1;
+    border: 1.2px solid #444;
+    border-radius: 5px;
+    background: #f8f8f6;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .level-box-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-bottom: 1px solid #ddd;
+    background: #f0efec;
+  }
+  .level-box-header .lbl { font-size: 6px; flex-shrink: 0; }
+  .level-box-header input { font-size: 9px; font-weight: bold; flex: 1; min-width: 0; }
+  .level-features { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+  .level-feature { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 0 4px; border-bottom: 1px solid #eee; container-type: size; }
+  .level-feature:last-child { border-bottom: none; }
+  .feature-name { font-size: min(8px, 45cqh); font-weight: bold; color: #333; line-height: 1.2; }
+  .feature-desc { font-size: min(7px, 35cqh); line-height: 1.15; color: #555; }
+
+  /* ===== SPELL SLOTS ===== */
+  .spell-slots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; text-align: center; padding: 6px 0; }
+  .spell-slots .slot-col .lbl { font-size: 6.5px; margin-bottom: 3px; }
+  .slot-dots { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+  /* ===== PROFICIENCY CHECKBOXES ===== */
+  .prof-box { display: flex; flex-direction: column; align-items: center; }
+  .prof-box .title { align-self: stretch; }
+  .prof-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-content: center; }
+  .prof-item { text-align: center; font-size: 7px; text-transform: uppercase; font-weight: bold; color: #555; }
+  .prof-item .dot { margin: 2px auto; }
+
+  /* ===== DEATH SAVES ===== */
+  .death-row { display: flex; align-items: center; font-size: 7px; font-weight: bold; text-transform: uppercase; color: #555; margin: 5px 0; }
+  .death-row span { flex-shrink: 0; text-align: left; min-width: 44px; }
+  .death-dots { display: flex; flex: 1; justify-content: space-evenly; }
+
+  /* ===== LINED INPUT ===== */
+  .lined-input { display: flex; flex-direction: column; }
+  .lined-input input { border-bottom: 1px solid #ccc; font-size: 8px; padding: 3px 2px; }
+  .lined-input input:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-name">
+    <input type="text" value="{{ .Name }}">
+    <span class="lbl">Character Name</span>
+  </div>
+  <div class="header-banner">
+    <input type="text" value="{{ .Class }}">
+  </div>
+  <div class="header-fields">
+    <div class="hfield" style="grid-column:1; grid-row:1;"><input type="text" value="{{ .Race }}"><span class="lbl">Race</span></div>
+    <div class="hfield" style="grid-column:2; grid-row:1;"><input type="text" value="{{ .Background }}"><span class="lbl">Background</span></div>
+    <div class="hfield" style="grid-column:1; grid-row:2;"><input type="text" value="{{ .Alignment }}"><span class="lbl">Alignment</span></div>
+    <div class="hfield" style="grid-column:2; grid-row:2;"><input type="text" value="{{ .Archetype }}"><span class="lbl">Archetype</span></div>
+    <div class="hfield" style="grid-column:3; grid-row:1;"><input type="text" value="{{ .LevelStr }}"><span class="lbl">Level</span></div>
+    <div class="hfield" style="grid-column:3; grid-row:2;"><input type="text" value="{{ .XP }}"><span class="lbl">Experience Points</span></div>
+  </div>
+</div>
+
+<!-- ===== 3-COLUMN LAYOUT ===== -->
+<div class="sheet">
+
+  <!-- ==================== COLUMN 1 ==================== -->
+  <div class="col">
+    <div class="stat-row c2">
+      <div class="stat-box"><span class="lbl">Proficiency</span><input type="text" value="{{ .Stats.Proficiency }}"></div>
+      <div class="stat-box"><span class="lbl">Passive Perception</span><input type="text" value="{{ .Stats.PassivePerception }}"></div>
+      <div class="stat-box"><span class="lbl">Inspiration</span><input type="text" value="{{ .Stats.Inspiration }}"></div>
+      <div class="stat-box"><span class="lbl">Passive Insight</span><input type="text" value="{{ .Stats.PassiveInsight }}"></div>
+    </div>
+
+    <!-- Strength -->
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Strength</div>
+        <div class="score-box"><input class="score" type="text" value="{{ .Abilities.Strength.Score }}"><div class="mod-circle"><input type="text" value="{{ .Abilities.Strength.Modifier }}"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond{{ if .Abilities.Strength.SavingThrowProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Strength.SavingThrow }}"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Strength.Skills.AthleticsProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Strength.Skills.Athletics }}"><span>Athletics</span></div>
+      </div>
+    </div>
+
+    <!-- Dexterity -->
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Dexterity</div>
+        <div class="score-box"><input class="score" type="text" value="{{ .Abilities.Dexterity.Score }}"><div class="mod-circle"><input type="text" value="{{ .Abilities.Dexterity.Modifier }}"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond{{ if .Abilities.Dexterity.SavingThrowProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Dexterity.SavingThrow }}"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Dexterity.Skills.AcrobaticsProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Dexterity.Skills.Acrobatics }}"><span>Acrobatics</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Dexterity.Skills.SleightOfHandProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Dexterity.Skills.SleightOfHand }}"><span>Sleight of Hand</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Dexterity.Skills.StealthProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Dexterity.Skills.Stealth }}"><span>Stealth</span></div>
+      </div>
+    </div>
+
+    <!-- Constitution -->
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Constitution</div>
+        <div class="score-box"><input class="score" type="text" value="{{ .Abilities.Constitution.Score }}"><div class="mod-circle"><input type="text" value="{{ .Abilities.Constitution.Modifier }}"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond{{ if .Abilities.Constitution.SavingThrowProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Constitution.SavingThrow }}"><span>Saving Throws</span></div>
+      </div>
+    </div>
+
+    <!-- Intelligence -->
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Intelligence</div>
+        <div class="score-box"><input class="score" type="text" value="{{ .Abilities.Intelligence.Score }}"><div class="mod-circle"><input type="text" value="{{ .Abilities.Intelligence.Modifier }}"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond{{ if .Abilities.Intelligence.SavingThrowProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Intelligence.SavingThrow }}"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Intelligence.Skills.ArcanaProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Intelligence.Skills.Arcana }}"><span>Arcana</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Intelligence.Skills.HistoryProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Intelligence.Skills.History }}"><span>History</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Intelligence.Skills.InvestigationProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Intelligence.Skills.Investigation }}"><span>Investigation</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Intelligence.Skills.NatureProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Intelligence.Skills.Nature }}"><span>Nature</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Intelligence.Skills.ReligionProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Intelligence.Skills.Religion }}"><span>Religion</span></div>
+      </div>
+    </div>
+
+    <!-- Wisdom -->
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Wisdom</div>
+        <div class="score-box"><input class="score" type="text" value="{{ .Abilities.Wisdom.Score }}"><div class="mod-circle"><input type="text" value="{{ .Abilities.Wisdom.Modifier }}"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond{{ if .Abilities.Wisdom.SavingThrowProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Wisdom.SavingThrow }}"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Wisdom.Skills.AnimalHandlingProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Wisdom.Skills.AnimalHandling }}"><span>Animal Handling</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Wisdom.Skills.InsightProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Wisdom.Skills.Insight }}"><span>Insight</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Wisdom.Skills.MedicineProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Wisdom.Skills.Medicine }}"><span>Medicine</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Wisdom.Skills.PerceptionProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Wisdom.Skills.Perception }}"><span>Perception</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Wisdom.Skills.SurvivalProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Wisdom.Skills.Survival }}"><span>Survival</span></div>
+      </div>
+    </div>
+
+    <!-- Charisma -->
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Charisma</div>
+        <div class="score-box"><input class="score" type="text" value="{{ .Abilities.Charisma.Score }}"><div class="mod-circle"><input type="text" value="{{ .Abilities.Charisma.Modifier }}"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond{{ if .Abilities.Charisma.SavingThrowProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Charisma.SavingThrow }}"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Charisma.Skills.DeceptionProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Charisma.Skills.Deception }}"><span>Deception</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Charisma.Skills.IntimidationProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Charisma.Skills.Intimidation }}"><span>Intimidation</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Charisma.Skills.PerformanceProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Charisma.Skills.Performance }}"><span>Performance</span></div>
+        <div class="skill-line"><div class="dot sm{{ if .Abilities.Charisma.Skills.PersuasionProf }} filled{{ end }}"></div><input type="text" value="{{ .Abilities.Charisma.Skills.Persuasion }}"><span>Persuasion</span></div>
+      </div>
+    </div>
+
+    <!-- Racial Traits -->
+    <div class="bx grow racial-traits-box">
+      <div class="title">Racial Traits</div>
+      <div class="racial-traits-list">
+        {{ range .RacialTraits }}<div class="racial-trait">{{ . }}</div>{{ end }}
+      </div>
+    </div>
+
+    <!-- Bottom row -->
+    <div class="stat-row c2">
+      <div class="bx prof-box">
+        <div class="title">Proficiencies</div>
+        <div class="prof-grid">
+          <div class="prof-item">Light Armour<div class="dot{{ if .Proficiencies.LightArmour }} filled{{ end }}"></div></div>
+          <div class="prof-item">Simple Weapons<div class="dot{{ if .Proficiencies.SimpleWeapons }} filled{{ end }}"></div></div>
+          <div class="prof-item">Medium Armour<div class="dot{{ if .Proficiencies.MediumArmour }} filled{{ end }}"></div></div>
+          <div class="prof-item">Martial Weapons<div class="dot{{ if .Proficiencies.MartialWeapons }} filled{{ end }}"></div></div>
+          <div class="prof-item">Heavy Armour<div class="dot{{ if .Proficiencies.HeavyArmour }} filled{{ end }}"></div></div>
+          <div class="prof-item">Shields<div class="dot{{ if .Proficiencies.Shields }} filled{{ end }}"></div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="bx">
+          <div class="title">Languages</div>
+          <div class="lined-input">{{ range .Languages }}<input type="text" value="{{ . }}">{{ end }}</div>
+        </div>
+        <div class="bx">
+          <div class="title">Tools &amp; Other Prof.</div>
+          <div class="lined-input">{{ range .Tools }}<input type="text" value="{{ . }}">{{ end }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COLUMN 2 ==================== -->
+  <div class="col">
+    <!-- AC / Init / Speed -->
+    <div class="stat-row c3">
+      <div class="stat-box"><span class="lbl">AC</span><input type="text" value="{{ .Stats.AC }}"></div>
+      <div class="stat-box"><span class="lbl">Initiative</span><input type="text" value="{{ .Stats.Initiative }}"></div>
+      <div class="stat-box"><span class="lbl">Speed</span><input type="text" value="{{ .Stats.Speed }}"></div>
+    </div>
+
+    <!-- HP -->
+    <div class="stat-row c3">
+      <div class="stat-box"><span class="lbl">Hit Point Maximum</span><input type="text" value="{{ .Stats.HPMax }}"></div>
+      <div class="stat-box"><span class="lbl">Current Hit Points</span><input type="text" value=""></div>
+      <div class="stat-box"><span class="lbl">Temporary Hit Points</span><input type="text" value="{{ .Stats.HPTemp }}"></div>
+    </div>
+
+    <!-- Hit Dice / Death Saves -->
+    <div class="stat-row c2">
+      <div class="stat-box split-box">
+        <span class="lbl">Hit Dice</span>
+        <div class="split-pair">
+          <div class="split-half"><div class="lbl">Used</div><input type="text" value="{{ .HitDice.Used }}"></div>
+          <div class="split-half"><div class="lbl">Total</div><input type="text" value="{{ .HitDice.Total }}"></div>
+        </div>
+      </div>
+      <div class="stat-box split-box">
+        <span class="lbl">Death Saves</span>
+        <div>
+          <div class="death-row"><span>Successes</span><div class="death-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+          <div class="death-row"><span>Failures</span><div class="death-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attacks -->
+    <div class="bx">
+      <table class="atk-table">
+        <thead><tr><th>Name</th><th>Atk Bonus</th><th>Damage/Type</th></tr></thead>
+        <tbody>
+          {{ range .Attacks }}<tr><td><input type="text" value="{{ .Name }}"></td><td><input type="text" value="{{ .Bonus }}"></td><td><input type="text" value="{{ .Damage }}"></td></tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Spell Atk / Save DC -->
+    <div class="stat-row c3">
+      <div class="stat-box"><span class="lbl">Spell Attack Bonus</span><input type="text" value="{{ .Stats.SpellAttackBonus }}"></div>
+      <div class="stat-box"><span class="lbl">Spell Save DC</span><input type="text" value="{{ .Stats.SpellSaveDC }}"></div>
+      <div class="stat-box split-box">
+        <span class="lbl">&nbsp;</span>
+        <div class="split-pair">
+          <div class="split-half"><div class="lbl">Used</div><input type="text" value="{{ .Stats.SpellPointsUsed }}"></div>
+          <div class="split-half"><div class="lbl">Total</div><input type="text" value="{{ .Stats.SpellPointsTotal }}"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Favourite Spells -->
+    <div class="bx grow">
+      <div class="title">Favourite Spells</div>
+      <div class="spell-list">
+      {{ range .SpellCards }}<div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="{{ .Name }}"><input type="text" value="{{ .Range }}"><input type="text" value="{{ .CastingTime }}"><input type="text" value="{{ .Save }}"></div><div class="spell-card-row spell-notes"><input type="text" value="{{ .Notes }}"></div></div><div class="spell-conc{{ if .Concentration }} filled{{ end }}"></div></div>
+      {{ end }}
+      </div>
+    </div>
+
+    <!-- Spell Slots -->
+    <div class="bx">
+      <div class="title">Spell Slots</div>
+      <div class="spell-slots">
+        <div class="slot-col"><div class="lbl">1st</div><div class="slot-dots">{{ range .SpellSlotDots.Level1 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+        <div class="slot-col"><div class="lbl">2nd</div><div class="slot-dots">{{ range .SpellSlotDots.Level2 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+        <div class="slot-col"><div class="lbl">3rd</div><div class="slot-dots">{{ range .SpellSlotDots.Level3 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+        <div class="slot-col"><div class="lbl">4th</div><div class="slot-dots">{{ range .SpellSlotDots.Level4 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+        <div class="slot-col"><div class="lbl">5th</div><div class="slot-dots">{{ range .SpellSlotDots.Level5 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+        <div class="slot-col"><div class="lbl">6th</div><div class="slot-dots">{{ range .SpellSlotDots.Level6 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+        <div class="slot-col"><div class="lbl">7th</div><div class="slot-dots">{{ range .SpellSlotDots.Level7 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+        <div class="slot-col"><div class="lbl">8th</div><div class="slot-dots">{{ range .SpellSlotDots.Level8 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+        <div class="slot-col"><div class="lbl">9th</div><div class="slot-dots">{{ range .SpellSlotDots.Level9 }}<div class="dot{{ if . }} filled{{ end }}"></div>{{ end }}</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COLUMN 3: LEVEL BOXES ==================== -->
+  <div class="col">
+    {{ range .LevelCards }}<div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="{{ .Title }}"></div><div class="level-features">{{ range .Features }}<div class="level-feature"><div class="feature-name">{{ .Name }}</div>{{ if .Description }}<div class="feature-desc">{{ .Description }}</div>{{ end }}</div>{{ end }}</div></div>
+    {{ end }}
+  </div>
+
+</div>
+
+</div>
+</body>
+</html>

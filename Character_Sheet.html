@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>D&amp;D Character Sheet</title>
+<style>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    width: 8.5in;
+    height: 11in;
+    padding: 8px;
+    background: #faf9f6;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .header-name {
+    grid-row: 1 / 3;
+    border: 2px solid #444;
+    border-radius: 5px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .header-name input { border: none; font-size: 14px; background: transparent; width: 100%; outline: none; }
+  .header-name .lbl { font-size: 7px; text-transform: uppercase; font-weight: bold; color: #555; }
+  .header-banner {
+    grid-column: 2 / 4;
+    border: 2px solid #444;
+    border-radius: 5px;
+    padding: 4px 6px;
+  }
+  .header-banner input { border: none; font-size: 12px; background: transparent; width: 100%; outline: none; }
+  .header-fields {
+    grid-column: 2 / 4;
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.6fr;
+    grid-template-rows: auto auto;
+    gap: 3px;
+  }
+  .hfield {
+    border: 1px solid #888;
+    border-radius: 3px;
+    padding: 2px 4px;
+    text-align: center;
+  }
+  .hfield input { border: none; font-size: 10px; background: transparent; width: 100%; text-align: center; outline: none; }
+  .hfield .lbl { font-size: 6.5px; text-transform: uppercase; font-weight: bold; color: #555; display: block; }
+
+  /* ===== MAIN 3-COLUMN GRID ===== */
+  .sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+    height: calc(11in - 80px);
+    overflow: hidden;
+  }
+
+  .col { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+
+  /* ===== GENERIC BOX ===== */
+  .bx {
+    border: 1.5px solid #444;
+    border-radius: 5px;
+    padding: 4px 6px;
+    background: #fff;
+  }
+  .bx .title {
+    font-size: 8px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    color: #333;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .bx input, .bx textarea {
+    border: none;
+    font-size: 11px;
+    background: transparent;
+    width: 100%;
+    text-align: center;
+    font-family: inherit;
+  }
+  .bx textarea { resize: none; text-align: left; font-size: 9px; }
+
+  /* ===== STAT ROW (small boxes in a row) ===== */
+  .stat-row {
+    display: grid;
+    gap: 4px;
+  }
+  .stat-row.c2 { grid-template-columns: 1fr 1fr; }
+  .stat-row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .stat-row.c4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .stat-box {
+    border: 1.5px solid #444;
+    border-radius: 5px;
+    padding: 2px 3px 14px 3px;
+    text-align: center;
+    background: #fff;
+  }
+  .stat-box .lbl { font-size: 7.5px; text-transform: uppercase; font-weight: bold; color: #555; display: block; }
+  .stat-box input { border: none; font-size: 16px; background: transparent; width: 100%; text-align: center; font-weight: bold; }
+
+  /* ===== ABILITY SCORE ===== */
+  .ability {
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 4px;
+    background: #fff;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 8px;
+    align-items: center;
+  }
+  .ability-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 65px;
+  }
+  .ability-left .name {
+    font-size: 6.5px;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #fff;
+    background: #333;
+    padding: 3px 4px;
+    border-radius: 3px 3px 0 0;
+    text-align: center;
+    width: 100%;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .ability-left .score-box {
+    border: 1.5px solid #333;
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 0 0;
+  }
+  .ability-left input.score {
+    border: none;
+    font-size: 22px;
+    font-weight: bold;
+    width: 50px;
+    text-align: center;
+    background: transparent;
+    margin: 0;
+    padding: 0;
+  }
+  .ability-left .mod-circle {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid #333;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    margin-bottom: 0;
+  }
+  .ability-left .mod-circle input {
+    border: none;
+    font-size: 11px;
+    width: 24px;
+    text-align: center;
+    background: transparent;
+  }
+  .ability-skills { font-size: 7.5px; padding-top: 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; }
+  .skill-line { align-self: flex-start; }
+  .skill-line {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 2px;
+    padding: 1px 0;
+  }
+  .skill-line .prof {
+    width: 8px;
+    height: 8px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .skill-line .prof.diamond {
+    border-radius: 0;
+    transform: rotate(45deg);
+    width: 7px;
+    height: 7px;
+  }
+  .skill-line input {
+    border: none;
+    border-bottom: 1px solid #bbb;
+    font-size: 8px;
+    width: 22px;
+    text-align: center;
+    background: transparent;
+    padding: 0 1px;
+    flex-shrink: 0;
+  }
+  .skill-line span { text-transform: uppercase; color: #333; font-weight: normal; }
+
+  /* ===== ATTACKS TABLE ===== */
+  .atk-table { width: 100%; border-collapse: collapse; font-size: 9px; }
+  .atk-table th {
+    font-size: 7px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #555;
+    border-bottom: 1px solid #bbb;
+    padding: 2px 4px;
+    text-align: center;
+  }
+  .atk-table td {
+    border-bottom: 1px solid #ddd;
+    padding: 3px 4px;
+    text-align: center;
+  }
+  .atk-table input { border: none; font-size: 9px; width: 100%; text-align: center; background: transparent; }
+
+  /* ===== SPELL CARDS ===== */
+  .spell-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px 5px;
+    background: #fff;
+    gap: 0 4px;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+  .spell-card:nth-child(even) { background: #f6f5f2; }
+  .spell-card-inner { display: flex; flex-direction: column; }
+  .spell-card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 2px 4px;
+  }
+  .spell-card-row .sc-lbl {
+    font-size: 5.5px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #888;
+  }
+  .spell-card-row input {
+    border: none;
+    border-bottom: 1px solid #ccc;
+    font-size: 8px;
+    width: 100%;
+    background: transparent;
+    padding: 3px 0;
+  }
+  .spell-notes input {
+    border: none;
+    border-bottom: 1px solid #ddd;
+    font-size: 7px;
+    width: 100%;
+    background: transparent;
+    padding: 3px 0;
+    color: #555;
+    grid-column: 1 / -1;
+    margin-top: 2px;
+  }
+  .spell-conc {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    background: #fff;
+    grid-row: 1 / 4;
+    grid-column: 2;
+    align-self: center;
+  }
+
+  /* ===== LEVEL BOX ===== */
+  .level-box {
+    flex: 1;
+    border: 1.2px solid #444;
+    border-radius: 5px;
+    background: #f8f8f6;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .level-box-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-bottom: 1px solid #ddd;
+    background: #f0efec;
+  }
+  .level-box-header .lbl {
+    font-size: 6px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #555;
+    flex-shrink: 0;
+  }
+  .level-box-header input {
+    border: none;
+    font-size: 9px;
+    font-weight: bold;
+    background: transparent;
+    flex: 1;
+    outline: none;
+    min-width: 0;
+  }
+  .level-box textarea {
+    border: none;
+    font-size: 8px;
+    background: transparent;
+    width: 100%;
+    flex: 1;
+    resize: none;
+    font-family: inherit;
+    padding: 3px 6px;
+  }
+
+  /* ===== SPELL SLOTS ===== */
+  .spell-slots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; text-align: center; padding: 6px 0; }
+  .spell-slots .slot-col .lbl { font-size: 6.5px; text-transform: uppercase; font-weight: bold; color: #555; margin-bottom: 3px; }
+  .slot-dots { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .slot-dot {
+    width: 10px;
+    height: 10px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  /* ===== PROFICIENCY CHECKBOXES ===== */
+  .prof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  .prof-item { text-align: center; font-size: 7px; text-transform: uppercase; font-weight: bold; color: #555; }
+  .prof-item .dot { width: 10px; height: 10px; border: 1px solid #555; border-radius: 50%; margin: 2px auto; background: #fff; }
+
+  /* ===== DEATH SAVES ===== */
+  .death-row { display: flex; align-items: center; font-size: 7px; font-weight: bold; text-transform: uppercase; color: #555; margin: 1px 0; }
+  .death-row span { flex-shrink: 0; text-align: left; min-width: 44px; }
+  .death-dots { display: flex; gap: 0; flex: 1; justify-content: space-evenly; }
+  .death-dot { width: 10px; height: 10px; border: 1px solid #555; border-radius: 50%; background: #fff; }
+
+  /* ===== LINED INPUT ===== */
+  .lined-input { display: flex; flex-direction: column; gap: 0; }
+  .lined-input input {
+    border: none;
+    border-bottom: 1px solid #ccc;
+    font-size: 8px;
+    padding: 3px 2px;
+    background: transparent;
+    width: 100%;
+    outline: none;
+  }
+  .lined-input input:last-child { border-bottom: none; }
+
+  .grow { flex: 1; min-height: 0; overflow: hidden; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-name">
+    <input type="text" placeholder="">
+    <span class="lbl">Character Name</span>
+  </div>
+  <div class="header-banner" style="grid-column: 2/4">
+    <input type="text" placeholder="">
+  </div>
+  <div class="header-fields">
+    <div class="hfield" style="grid-column:1; grid-row:1;"><input type="text"><span class="lbl">Race</span></div>
+    <div class="hfield" style="grid-column:2; grid-row:1;"><input type="text"><span class="lbl">Background</span></div>
+    <div class="hfield" style="grid-column:1; grid-row:2;"><input type="text"><span class="lbl">Alignment</span></div>
+    <div class="hfield" style="grid-column:2; grid-row:2;"><input type="text"><span class="lbl">Archetype</span></div>
+    <div class="hfield" style="grid-column:3; grid-row:1/3; display:flex; flex-direction:column; justify-content:flex-end;"><input type="text"><span class="lbl">Experience Points</span></div>
+  </div>
+</div>
+
+<!-- ===== 3-COLUMN LAYOUT ===== -->
+<div class="sheet">
+
+  <!-- ==================== COLUMN 1 ==================== -->
+  <div class="col">
+    <div class="stat-row c2">
+      <div class="stat-box"><span class="lbl">Proficiency</span><input type="text"></div>
+      <div class="stat-box"><span class="lbl">Passive Perception</span><input type="text"></div>
+      <div class="stat-box"><span class="lbl">Inspiration</span><input type="text"></div>
+      <div class="stat-box"><span class="lbl">Passive Insight</span><input type="text"></div>
+    </div>
+
+    <!-- Abilities -->
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Strength</div>
+        <div class="score-box"><input class="score" type="text"><div class="mod-circle"><input type="text"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="prof diamond"></div><input type="text"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Athletics</span></div>
+      </div>
+    </div>
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Dexterity</div>
+        <div class="score-box"><input class="score" type="text"><div class="mod-circle"><input type="text"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="prof diamond"></div><input type="text"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Acrobatics</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Sleight of Hand</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Stealth</span></div>
+      </div>
+    </div>
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Constitution</div>
+        <div class="score-box"><input class="score" type="text"><div class="mod-circle"><input type="text"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="prof diamond"></div><input type="text"><span>Saving Throws</span></div>
+      </div>
+    </div>
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Intelligence</div>
+        <div class="score-box"><input class="score" type="text"><div class="mod-circle"><input type="text"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="prof diamond"></div><input type="text"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Arcana</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>History</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Investigation</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Nature</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Religion</span></div>
+      </div>
+    </div>
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Wisdom</div>
+        <div class="score-box"><input class="score" type="text"><div class="mod-circle"><input type="text"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="prof diamond"></div><input type="text"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Animal Handling</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Insight</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Medicine</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Perception</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Survival</span></div>
+      </div>
+    </div>
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Charisma</div>
+        <div class="score-box"><input class="score" type="text"><div class="mod-circle"><input type="text"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="prof diamond"></div><input type="text"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Deception</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Intimidation</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Performance</span></div>
+        <div class="skill-line"><div class="prof"></div><input type="text"><span>Persuasion</span></div>
+      </div>
+    </div>
+
+    <!-- Racial Traits -->
+    <div class="bx grow" style="display:flex; flex-direction:column;">
+      <div class="title">Racial Traits</div>
+      <textarea style="flex:1; font-size:8px; width:100%; border:none; resize:none; background:transparent;"></textarea>
+    </div>
+
+    <!-- Bottom row -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+      <div class="bx">
+        <div class="title">Proficiencies</div>
+        <div class="prof-grid">
+          <div class="prof-item">Light Armour<div class="dot"></div></div>
+          <div class="prof-item">Simple Weapons<div class="dot"></div></div>
+          <div class="prof-item">Medium Armour<div class="dot"></div></div>
+          <div class="prof-item">Martial Weapons<div class="dot"></div></div>
+          <div class="prof-item">Heavy Armour<div class="dot"></div></div>
+          <div class="prof-item">Shields<div class="dot"></div></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <div class="bx">
+          <div class="title">Languages</div>
+          <div class="lined-input"><input type="text"><input type="text"><input type="text"><input type="text"></div>
+        </div>
+        <div class="bx">
+          <div class="title">Tools &amp; Other Prof.</div>
+          <div class="lined-input"><input type="text"><input type="text"><input type="text"><input type="text"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COLUMN 2 ==================== -->
+  <div class="col">
+    <!-- AC / Init / Speed -->
+    <div class="stat-row c3">
+      <div class="stat-box"><span class="lbl">AC</span><input type="text"></div>
+      <div class="stat-box"><span class="lbl">Initiative</span><input type="text"></div>
+      <div class="stat-box"><span class="lbl">Speed</span><input type="text"></div>
+    </div>
+
+    <!-- HP -->
+    <div class="stat-row c2">
+      <div class="stat-box"><span class="lbl">Hit Point Maximum</span><input type="text"></div>
+      <div class="stat-box"><span class="lbl">Temporary Hit Points</span><input type="text"></div>
+    </div>
+
+    <!-- Hit Dice / Death Saves -->
+    <div class="stat-row c2">
+      <div class="stat-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <span class="lbl">Hit Dice</span>
+        <div style="display:flex;gap:4px;">
+          <div style="flex:1;text-align:center;"><div style="font-size:6.5px;font-weight:bold;color:#555;text-transform:uppercase;">Used</div><input type="text" style="border:none;border-bottom:1px solid #bbb;font-size:12px;width:100%;text-align:center;background:transparent;font-weight:bold;"></div>
+          <div style="flex:1;text-align:center;"><div style="font-size:6.5px;font-weight:bold;color:#555;text-transform:uppercase;">Total</div><input type="text" style="border:none;border-bottom:1px solid #bbb;font-size:12px;width:100%;text-align:center;background:transparent;font-weight:bold;"></div>
+        </div>
+      </div>
+      <div class="stat-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <span class="lbl">Death Saves</span>
+        <div>
+          <div class="death-row"><span>Successes</span><div class="death-dots"><div class="death-dot"></div><div class="death-dot"></div><div class="death-dot"></div></div></div>
+          <div class="death-row"><span>Failures</span><div class="death-dots"><div class="death-dot"></div><div class="death-dot"></div><div class="death-dot"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attacks -->
+    <div class="bx">
+      <table class="atk-table">
+        <thead><tr><th>Name</th><th>Atk Bonus</th><th>Damage/Type</th></tr></thead>
+        <tbody>
+          <tr><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr>
+          <tr><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr>
+          <tr><td><input type="text"></td><td><input type="text"></td><td><input type="text"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Spell Atk / Save DC -->
+    <div class="stat-row c3">
+      <div class="stat-box"><span class="lbl">Spell Attack Bonus</span><input type="text"></div>
+      <div class="stat-box"><span class="lbl">Spell Save DC</span><input type="text"></div>
+      <div class="stat-box" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="font-size:6.5px;font-weight:bold;color:#555;text-transform:uppercase;text-align:center;">&nbsp;</div>
+        <div style="display:flex;gap:4px;">
+          <div style="flex:1;text-align:center;"><div style="font-size:6.5px;font-weight:bold;color:#555;text-transform:uppercase;">Used</div><input type="text" style="border:none;border-bottom:1px solid #bbb;font-size:12px;width:100%;text-align:center;background:transparent;font-weight:bold;"></div>
+          <div style="flex:1;text-align:center;"><div style="font-size:6.5px;font-weight:bold;color:#555;text-transform:uppercase;">Total</div><input type="text" style="border:none;border-bottom:1px solid #bbb;font-size:12px;width:100%;text-align:center;background:transparent;font-weight:bold;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Favourite Spells -->
+    <div class="bx grow" style="overflow:hidden;">
+      <div class="title">Favourite Spells</div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text"><input type="text"><input type="text"><input type="text"></div><div class="spell-card-row spell-notes"><input type="text" placeholder=""></div></div><div class="spell-conc"></div></div>
+    </div>
+
+    <!-- Spell Slots -->
+    <div class="bx">
+      <div class="title">Spell Slots</div>
+      <div class="spell-slots">
+        <div class="slot-col"><div class="lbl">1st</div><div class="slot-dots"><div class="slot-dot"></div><div class="slot-dot"></div><div class="slot-dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">2nd</div><div class="slot-dots"><div class="slot-dot"></div><div class="slot-dot"></div><div class="slot-dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">3rd</div><div class="slot-dots"><div class="slot-dot"></div><div class="slot-dot"></div><div class="slot-dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">4th</div><div class="slot-dots"><div class="slot-dot"></div><div class="slot-dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">5th</div><div class="slot-dots"><div class="slot-dot"></div><div class="slot-dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">6th</div><div class="slot-dots"><div class="slot-dot"></div><div class="slot-dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">7th</div><div class="slot-dots"><div class="slot-dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">8th</div><div class="slot-dots"><div class="slot-dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">9th</div><div class="slot-dots"><div class="slot-dot"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COLUMN 3: LEVEL BOXES ==================== -->
+  <div class="col">
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" placeholder=""></div><textarea></textarea></div>
+  </div>
+
+</div>
+
+</body>
+</html>

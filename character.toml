@@ -1,0 +1,278 @@
+name = "Gandalf the Grey"
+race = "Human"
+background = "Sage"
+alignment = "Neutral Good"
+archetype = "Wizard"
+class = "Wizard"
+level = 10
+xp = "50000"
+# spellcasting_ability: "intelligence" (default), "wisdom", or "charisma"
+# spellcasting_ability = "intelligence"
+
+[stats]
+# proficiency, passive_perception, passive_insight, initiative,
+# spell_attack_bonus, spell_save_dc are all auto-calculated from
+# level + ability scores + proficiency flags.
+# Set them here to override the calculated value.
+inspiration = ""
+ac = "12"
+speed = "30"
+hp_max = "80"
+hp_temp = ""
+spell_points_used = ""
+spell_points_total = ""
+
+[hit_dice]
+used = "2"
+total = "10d6"
+
+# ===== ABILITIES =====
+# Only score and proficiency flags are required.
+# modifier, saving_throw, and skill bonuses are auto-calculated.
+# Set them explicitly here to override.
+
+[abilities.strength]
+score = "10"
+saving_throw_prof = false
+
+[abilities.strength.skills]
+athletics_prof = false
+
+[abilities.dexterity]
+score = "12"
+saving_throw_prof = false
+
+[abilities.dexterity.skills]
+acrobatics_prof = false
+sleight_of_hand_prof = false
+stealth_prof = false
+
+[abilities.constitution]
+score = "14"
+saving_throw_prof = false
+
+[abilities.intelligence]
+score = "20"
+saving_throw_prof = true
+
+[abilities.intelligence.skills]
+arcana_prof = true
+history_prof = true
+investigation_prof = false
+nature_prof = false
+religion_prof = false
+
+[abilities.wisdom]
+score = "16"
+saving_throw_prof = true
+
+[abilities.wisdom.skills]
+animal_handling_prof = false
+insight_prof = true
+medicine_prof = false
+perception_prof = true
+survival_prof = false
+
+[abilities.charisma]
+score = "14"
+saving_throw_prof = false
+
+[abilities.charisma.skills]
+deception_prof = false
+intimidation_prof = false
+performance_prof = false
+persuasion_prof = true
+
+# ===== ATTACKS =====
+
+[[attacks]]
+name = "Quarterstaff"
+bonus = "+4"
+damage = "1d6+1 Bludgeoning"
+
+[[attacks]]
+name = "Fire Bolt"
+bonus = "+9"
+damage = "2d10 Fire"
+
+[[attacks]]
+name = "Dagger"
+bonus = "+5"
+damage = "1d4+1 Piercing"
+
+# ===== SPELLS =====
+
+[[spells]]
+name = "Fireball"
+range = "150ft"
+casting_time = "1 action"
+save = "DEX"
+concentration = false
+notes = "8d6 fire damage, 20ft radius"
+
+[[spells]]
+name = "Shield"
+range = "Self"
+casting_time = "1 reaction"
+save = ""
+concentration = false
+notes = "+5 AC until start of next turn"
+
+[[spells]]
+name = "Counterspell"
+range = "60ft"
+casting_time = "1 reaction"
+save = ""
+concentration = false
+notes = "Auto-counter 3rd or lower; check for higher"
+
+[[spells]]
+name = "Fly"
+range = "Touch"
+casting_time = "1 action"
+save = ""
+concentration = true
+notes = "60ft flying speed for 10 min"
+
+[[spells]]
+name = "Lightning Bolt"
+range = "Self (100ft line)"
+casting_time = "1 action"
+save = "DEX"
+concentration = false
+notes = "8d6 lightning damage"
+
+[[spells]]
+name = "Misty Step"
+range = "Self"
+casting_time = "1 bonus action"
+save = ""
+concentration = false
+notes = "Teleport 30ft"
+
+[[spells]]
+name = "Wall of Force"
+range = "120ft"
+casting_time = "1 action"
+save = ""
+concentration = true
+notes = "Invisible wall, 10 min duration"
+
+[[spells]]
+name = "Detect Magic"
+range = "Self (30ft)"
+casting_time = "1 action"
+save = ""
+concentration = true
+notes = "Sense magic within 30ft for 10 min"
+
+[[spells]]
+name = "Dispel Magic"
+range = "120ft"
+casting_time = "1 action"
+save = ""
+concentration = false
+notes = "Auto-dispel 3rd or lower; check for higher"
+
+# ===== LEVELS =====
+
+[[levels]]
+title = "Wizard 1"
+
+[[levels.features]]
+name = "Arcane Recovery"
+description = ""
+
+[[levels.features]]
+name = "Spellcasting"
+description = ""
+
+[[levels]]
+title = "Wizard 2"
+
+[[levels.features]]
+name = "Arcane Tradition: School of Evocation"
+description = ""
+
+[[levels]]
+title = "Wizard 3"
+
+[[levels.features]]
+name = "2nd Level Spells"
+description = ""
+
+[[levels]]
+title = "Wizard 4"
+
+[[levels.features]]
+name = "ASI: INT +2"
+description = ""
+
+[[levels]]
+title = "Wizard 5"
+
+[[levels.features]]
+name = "3rd Level Spells"
+description = ""
+
+[[levels]]
+title = "Wizard 6"
+
+[[levels.features]]
+name = "Potent Cantrip"
+description = ""
+
+[[levels]]
+title = "Wizard 7"
+
+[[levels.features]]
+name = "4th Level Spells"
+description = ""
+
+[[levels]]
+title = "Wizard 8"
+
+[[levels.features]]
+name = "ASI: WIS +2"
+description = ""
+
+[[levels]]
+title = "Wizard 9"
+
+[[levels.features]]
+name = "5th Level Spells"
+description = ""
+
+[[levels]]
+title = "Wizard 10"
+
+[[levels.features]]
+name = "Empowered Evocation"
+description = ""
+
+# ===== PROFICIENCIES =====
+
+[proficiencies]
+light_armour = false
+medium_armour = false
+heavy_armour = false
+simple_weapons = true
+martial_weapons = false
+shields = false
+
+languages = ["Common", "Elvish", "Dwarvish", "Celestial"]
+tools = ["Herbalism Kit", "Calligrapher's Supplies"]
+racial_traits = ["Versatile", "Extra Language", "Skilled"]
+
+# ===== SPELL SLOTS =====
+
+[spell_slots]
+level1 = 4
+level2 = 3
+level3 = 3
+level4 = 3
+level5 = 2
+level6 = 1
+level7 = 1
+level8 = 0
+level9 = 0

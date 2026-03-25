@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>D&amp;D Character Sheet — Gandalf the Grey</title>
+<style>
+  @page { size: letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    width: 8.5in;
+    margin: 0;
+    padding: 0;
+    background: #faf9f6;
+  }
+
+
+  input, textarea {
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-family: inherit;
+    outline: none;
+  }
+
+
+  .lbl {
+    font-size: 7px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #555;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .dot.filled { background: #333; }
+  .dot.sm { width: 8px; height: 8px; }
+  .dot.diamond { border-radius: 0; transform: rotate(45deg); width: 7px; height: 7px; }
+  .grow { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .grow textarea { flex: 1; font-size: 8px; }
+  .racial-traits-box { padding: 0; }
+  .racial-traits-box .title { margin-bottom: 0; padding: 1px 2px; }
+  .racial-traits-list { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; container-type: size; font-size: min(7px, 3.2cqh); line-height: 1.15; }
+  .racial-trait { flex: 1 1 auto; min-height: 0; padding: 0 2px; overflow: hidden; }
+  .spell-list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .spell-list .spell-card { flex: 1; min-height: 0; }
+
+
+  .page {
+    width: 8.5in;
+    height: 11in;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+
+  .header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+  .header-name {
+    grid-row: 1 / 3;
+    border: 2px solid #444;
+    border-radius: 5px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .header-name input { font-size: 20px; font-weight: bold; text-align: center; flex: 1; display: flex; align-items: center; }
+  .header-name .lbl { text-align: center; }
+  .header-banner {
+    grid-column: 2 / 4;
+    border: 2px solid #444;
+    border-radius: 5px;
+    padding: 4px 6px;
+  }
+  .header-banner input { font-size: 12px; text-align: center; }
+  .header-fields {
+    grid-column: 2 / 4;
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.6fr;
+    grid-template-rows: auto auto;
+    gap: 3px;
+  }
+  .hfield {
+    border: 1px solid #888;
+    border-radius: 3px;
+    padding: 2px 4px;
+    text-align: center;
+  }
+  .hfield input { font-size: 10px; text-align: center; }
+  .hfield .lbl { font-size: 6.5px; display: block; }
+
+
+  .sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .col { display: flex; flex-direction: column; gap: 3px; min-height: 0; }
+
+
+  .bx {
+    border: 1.5px solid #444;
+    border-radius: 5px;
+    padding: 4px 6px;
+    background: #fff;
+  }
+  .bx .title {
+    font-size: 8px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    color: #333;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .bx input { font-size: 11px; text-align: center; }
+  .bx textarea { resize: none; text-align: left; font-size: 9px; }
+
+
+  .stat-row { display: grid; gap: 4px; }
+  .stat-row.c2 { grid-template-columns: 1fr 1fr; }
+  .stat-row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .stat-row.c4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .stat-box {
+    border: 1.5px solid #444;
+    border-radius: 5px;
+    padding: 2px 3px;
+    text-align: center;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .stat-box .lbl { font-size: 7.5px; display: block; margin-bottom: 2px; }
+  .stat-box input { font-size: 16px; text-align: center; font-weight: bold; padding: 4px 0; }
+
+
+  .stat-box.split-box { align-items: stretch; }
+  .split-pair { display: flex; gap: 4px; flex: 1; align-items: center; }
+  .split-half { flex: 1; text-align: center; }
+  .split-half .lbl { font-size: 6.5px; }
+  .split-half input { border-bottom: 1px solid #bbb; font-size: 12px; text-align: center; font-weight: bold; }
+
+
+  .ability {
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 3px;
+    background: #fff;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 8px;
+    align-items: center;
+  }
+  .ability-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 65px;
+  }
+  .ability-left .name {
+    font-size: 6.5px;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #fff;
+    background: #333;
+    padding: 3px 4px;
+    border-radius: 3px 3px 0 0;
+    text-align: center;
+    width: 100%;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .ability-left .score-box {
+    border: 1.5px solid #333;
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+  }
+  .ability-left input.score { font-size: 22px; font-weight: bold; width: 50px; text-align: center; }
+  .ability-left .mod-circle {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid #333;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+  }
+  .ability-left .mod-circle input { font-size: 11px; width: 24px; text-align: center; }
+  .ability-skills { font-size: 7.5px; padding-top: 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; }
+  .skill-line {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 2px;
+    padding: 1px 0;
+  }
+  .skill-line input {
+    border-bottom: 1px solid #bbb;
+    font-size: 8px;
+    width: 22px;
+    text-align: center;
+    padding: 0 1px;
+    flex-shrink: 0;
+  }
+  .skill-line span { text-transform: uppercase; color: #333; font-weight: normal; }
+
+
+  .atk-table { width: 100%; border-collapse: collapse; font-size: 9px; }
+  .atk-table th {
+    font-size: 7px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #555;
+    border-bottom: 1px solid #bbb;
+    padding: 2px 4px;
+    text-align: center;
+  }
+  .atk-table td { border-bottom: 1px solid #ddd; padding: 3px 4px; text-align: center; }
+  .atk-table input { font-size: 9px; text-align: center; }
+
+
+  .spell-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 4px 5px;
+    background: #fff;
+    gap: 0 4px;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+  .spell-card:nth-child(even) { background: #f6f5f2; }
+  .spell-card-inner { display: flex; flex-direction: column; }
+  .spell-card-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1.3fr 1fr 0.5fr;
+    gap: 2px 4px;
+  }
+  .spell-card-row .sc-lbl {
+    font-size: 5.5px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: #888;
+  }
+  .spell-card-row input { border-bottom: 1px solid #ccc; font-size: 8px; padding: 3px 0; }
+  .spell-notes input { border-bottom: 1px solid #ddd; font-size: 7px; padding: 3px 0; color: #555; grid-column: 1 / -1; margin-top: 2px; }
+  .spell-conc {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    background: #fff;
+    grid-row: 1 / 4;
+    grid-column: 2;
+    align-self: center;
+  }
+  .spell-conc.filled { background: #333; }
+
+
+  .level-box {
+    flex: 1;
+    border: 1.2px solid #444;
+    border-radius: 5px;
+    background: #f8f8f6;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .level-box-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-bottom: 1px solid #ddd;
+    background: #f0efec;
+  }
+  .level-box-header .lbl { font-size: 6px; flex-shrink: 0; }
+  .level-box-header input { font-size: 9px; font-weight: bold; flex: 1; min-width: 0; }
+  .level-features { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+  .level-feature { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 0 4px; border-bottom: 1px solid #eee; container-type: size; }
+  .level-feature:last-child { border-bottom: none; }
+  .feature-name { font-size: min(8px, 45cqh); font-weight: bold; color: #333; line-height: 1.2; }
+  .feature-desc { font-size: min(7px, 35cqh); line-height: 1.15; color: #555; }
+
+
+  .spell-slots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; text-align: center; padding: 6px 0; }
+  .spell-slots .slot-col .lbl { font-size: 6.5px; margin-bottom: 3px; }
+  .slot-dots { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+
+  .prof-box { display: flex; flex-direction: column; align-items: center; }
+  .prof-box .title { align-self: stretch; }
+  .prof-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-content: center; }
+  .prof-item { text-align: center; font-size: 7px; text-transform: uppercase; font-weight: bold; color: #555; }
+  .prof-item .dot { margin: 2px auto; }
+
+
+  .death-row { display: flex; align-items: center; font-size: 7px; font-weight: bold; text-transform: uppercase; color: #555; margin: 5px 0; }
+  .death-row span { flex-shrink: 0; text-align: left; min-width: 44px; }
+  .death-dots { display: flex; flex: 1; justify-content: space-evenly; }
+
+
+  .lined-input { display: flex; flex-direction: column; }
+  .lined-input input { border-bottom: 1px solid #ccc; font-size: 8px; padding: 3px 2px; }
+  .lined-input input:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+
+<div class="header">
+  <div class="header-name">
+    <input type="text" value="Gandalf the Grey">
+    <span class="lbl">Character Name</span>
+  </div>
+  <div class="header-banner">
+    <input type="text" value="Wizard">
+  </div>
+  <div class="header-fields">
+    <div class="hfield" style="grid-column:1; grid-row:1;"><input type="text" value="Human"><span class="lbl">Race</span></div>
+    <div class="hfield" style="grid-column:2; grid-row:1;"><input type="text" value="Sage"><span class="lbl">Background</span></div>
+    <div class="hfield" style="grid-column:1; grid-row:2;"><input type="text" value="Neutral Good"><span class="lbl">Alignment</span></div>
+    <div class="hfield" style="grid-column:2; grid-row:2;"><input type="text" value="Wizard"><span class="lbl">Archetype</span></div>
+    <div class="hfield" style="grid-column:3; grid-row:1;"><input type="text" value="10"><span class="lbl">Level</span></div>
+    <div class="hfield" style="grid-column:3; grid-row:2;"><input type="text" value="50000"><span class="lbl">Experience Points</span></div>
+  </div>
+</div>
+
+
+<div class="sheet">
+
+
+  <div class="col">
+    <div class="stat-row c2">
+      <div class="stat-box"><span class="lbl">Proficiency</span><input type="text" value="&#43;4"></div>
+      <div class="stat-box"><span class="lbl">Passive Perception</span><input type="text" value="17"></div>
+      <div class="stat-box"><span class="lbl">Inspiration</span><input type="text" value=""></div>
+      <div class="stat-box"><span class="lbl">Passive Insight</span><input type="text" value="17"></div>
+    </div>
+
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Strength</div>
+        <div class="score-box"><input class="score" type="text" value="10"><div class="mod-circle"><input type="text" value="&#43;0"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond"></div><input type="text" value="&#43;0"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;0"><span>Athletics</span></div>
+      </div>
+    </div>
+
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Dexterity</div>
+        <div class="score-box"><input class="score" type="text" value="12"><div class="mod-circle"><input type="text" value="&#43;1"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond"></div><input type="text" value="&#43;1"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;1"><span>Acrobatics</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;1"><span>Sleight of Hand</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;1"><span>Stealth</span></div>
+      </div>
+    </div>
+
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Constitution</div>
+        <div class="score-box"><input class="score" type="text" value="14"><div class="mod-circle"><input type="text" value="&#43;2"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond"></div><input type="text" value="&#43;2"><span>Saving Throws</span></div>
+      </div>
+    </div>
+
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Intelligence</div>
+        <div class="score-box"><input class="score" type="text" value="20"><div class="mod-circle"><input type="text" value="&#43;5"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond filled"></div><input type="text" value="&#43;9"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm filled"></div><input type="text" value="&#43;9"><span>Arcana</span></div>
+        <div class="skill-line"><div class="dot sm filled"></div><input type="text" value="&#43;9"><span>History</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;5"><span>Investigation</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;5"><span>Nature</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;5"><span>Religion</span></div>
+      </div>
+    </div>
+
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Wisdom</div>
+        <div class="score-box"><input class="score" type="text" value="16"><div class="mod-circle"><input type="text" value="&#43;3"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond filled"></div><input type="text" value="&#43;7"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;3"><span>Animal Handling</span></div>
+        <div class="skill-line"><div class="dot sm filled"></div><input type="text" value="&#43;7"><span>Insight</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;3"><span>Medicine</span></div>
+        <div class="skill-line"><div class="dot sm filled"></div><input type="text" value="&#43;7"><span>Perception</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;3"><span>Survival</span></div>
+      </div>
+    </div>
+
+
+    <div class="ability">
+      <div class="ability-left">
+        <div class="name">Charisma</div>
+        <div class="score-box"><input class="score" type="text" value="14"><div class="mod-circle"><input type="text" value="&#43;2"></div></div>
+      </div>
+      <div class="ability-skills">
+        <div class="skill-line"><div class="dot sm diamond"></div><input type="text" value="&#43;2"><span>Saving Throws</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;2"><span>Deception</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;2"><span>Intimidation</span></div>
+        <div class="skill-line"><div class="dot sm"></div><input type="text" value="&#43;2"><span>Performance</span></div>
+        <div class="skill-line"><div class="dot sm filled"></div><input type="text" value="&#43;6"><span>Persuasion</span></div>
+      </div>
+    </div>
+
+
+    <div class="bx grow racial-traits-box">
+      <div class="title">Racial Traits</div>
+      <div class="racial-traits-list">
+        <div class="racial-trait">Versatile</div><div class="racial-trait">Extra Language</div><div class="racial-trait">Skilled</div>
+      </div>
+    </div>
+
+
+    <div class="stat-row c2">
+      <div class="bx prof-box">
+        <div class="title">Proficiencies</div>
+        <div class="prof-grid">
+          <div class="prof-item">Light Armour<div class="dot"></div></div>
+          <div class="prof-item">Simple Weapons<div class="dot filled"></div></div>
+          <div class="prof-item">Medium Armour<div class="dot"></div></div>
+          <div class="prof-item">Martial Weapons<div class="dot"></div></div>
+          <div class="prof-item">Heavy Armour<div class="dot"></div></div>
+          <div class="prof-item">Shields<div class="dot"></div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="bx">
+          <div class="title">Languages</div>
+          <div class="lined-input"><input type="text" value="Common"><input type="text" value="Elvish"><input type="text" value="Dwarvish"><input type="text" value="Celestial"></div>
+        </div>
+        <div class="bx">
+          <div class="title">Tools &amp; Other Prof.</div>
+          <div class="lined-input"><input type="text" value="Herbalism Kit"><input type="text" value="Calligrapher&#39;s Supplies"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col">
+
+    <div class="stat-row c3">
+      <div class="stat-box"><span class="lbl">AC</span><input type="text" value="12"></div>
+      <div class="stat-box"><span class="lbl">Initiative</span><input type="text" value="&#43;1"></div>
+      <div class="stat-box"><span class="lbl">Speed</span><input type="text" value="30"></div>
+    </div>
+
+
+    <div class="stat-row c3">
+      <div class="stat-box"><span class="lbl">Hit Point Maximum</span><input type="text" value="80"></div>
+      <div class="stat-box"><span class="lbl">Current Hit Points</span><input type="text" value=""></div>
+      <div class="stat-box"><span class="lbl">Temporary Hit Points</span><input type="text" value=""></div>
+    </div>
+
+
+    <div class="stat-row c2">
+      <div class="stat-box split-box">
+        <span class="lbl">Hit Dice</span>
+        <div class="split-pair">
+          <div class="split-half"><div class="lbl">Used</div><input type="text" value="2"></div>
+          <div class="split-half"><div class="lbl">Total</div><input type="text" value="10d6"></div>
+        </div>
+      </div>
+      <div class="stat-box split-box">
+        <span class="lbl">Death Saves</span>
+        <div>
+          <div class="death-row"><span>Successes</span><div class="death-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+          <div class="death-row"><span>Failures</span><div class="death-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="bx">
+      <table class="atk-table">
+        <thead><tr><th>Name</th><th>Atk Bonus</th><th>Damage/Type</th></tr></thead>
+        <tbody>
+          <tr><td><input type="text" value="Quarterstaff"></td><td><input type="text" value="&#43;4"></td><td><input type="text" value="1d6&#43;1 Bludgeoning"></td></tr>
+          <tr><td><input type="text" value="Fire Bolt"></td><td><input type="text" value="&#43;9"></td><td><input type="text" value="2d10 Fire"></td></tr>
+          <tr><td><input type="text" value="Dagger"></td><td><input type="text" value="&#43;5"></td><td><input type="text" value="1d4&#43;1 Piercing"></td></tr>
+
+        </tbody>
+      </table>
+    </div>
+
+
+    <div class="stat-row c3">
+      <div class="stat-box"><span class="lbl">Spell Attack Bonus</span><input type="text" value="&#43;9"></div>
+      <div class="stat-box"><span class="lbl">Spell Save DC</span><input type="text" value="17"></div>
+      <div class="stat-box split-box">
+        <span class="lbl">&nbsp;</span>
+        <div class="split-pair">
+          <div class="split-half"><div class="lbl">Used</div><input type="text" value=""></div>
+          <div class="split-half"><div class="lbl">Total</div><input type="text" value=""></div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="bx grow">
+      <div class="title">Favourite Spells</div>
+      <div class="spell-list">
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Fireball"><input type="text" value="150ft"><input type="text" value="1 action"><input type="text" value="DEX"></div><div class="spell-card-row spell-notes"><input type="text" value="8d6 fire damage, 20ft radius"></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Shield"><input type="text" value="Self"><input type="text" value="1 reaction"><input type="text" value=""></div><div class="spell-card-row spell-notes"><input type="text" value="&#43;5 AC until start of next turn"></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Counterspell"><input type="text" value="60ft"><input type="text" value="1 reaction"><input type="text" value=""></div><div class="spell-card-row spell-notes"><input type="text" value="Auto-counter 3rd or lower; check for higher"></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Fly"><input type="text" value="Touch"><input type="text" value="1 action"><input type="text" value=""></div><div class="spell-card-row spell-notes"><input type="text" value="60ft flying speed for 10 min"></div></div><div class="spell-conc filled"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Lightning Bolt"><input type="text" value="Self (100ft line)"><input type="text" value="1 action"><input type="text" value="DEX"></div><div class="spell-card-row spell-notes"><input type="text" value="8d6 lightning damage"></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Misty Step"><input type="text" value="Self"><input type="text" value="1 bonus action"><input type="text" value=""></div><div class="spell-card-row spell-notes"><input type="text" value="Teleport 30ft"></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Wall of Force"><input type="text" value="120ft"><input type="text" value="1 action"><input type="text" value=""></div><div class="spell-card-row spell-notes"><input type="text" value="Invisible wall, 10 min duration"></div></div><div class="spell-conc filled"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Detect Magic"><input type="text" value="Self (30ft)"><input type="text" value="1 action"><input type="text" value=""></div><div class="spell-card-row spell-notes"><input type="text" value="Sense magic within 30ft for 10 min"></div></div><div class="spell-conc filled"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value="Dispel Magic"><input type="text" value="120ft"><input type="text" value="1 action"><input type="text" value=""></div><div class="spell-card-row spell-notes"><input type="text" value="Auto-dispel 3rd or lower; check for higher"></div></div><div class="spell-conc"></div></div>
+      <div class="spell-card"><div class="spell-card-inner"><div class="spell-card-row"><div class="sc-lbl">Name</div><div class="sc-lbl">Range</div><div class="sc-lbl">Casting Time</div><div class="sc-lbl">Save</div><input type="text" value=""><input type="text" value=""><input type="text" value=""><input type="text" value=""></div><div class="spell-card-row spell-notes"><input type="text" value=""></div></div><div class="spell-conc"></div></div>
+
+      </div>
+    </div>
+
+
+    <div class="bx">
+      <div class="title">Spell Slots</div>
+      <div class="spell-slots">
+        <div class="slot-col"><div class="lbl">1st</div><div class="slot-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">2nd</div><div class="slot-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">3rd</div><div class="slot-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">4th</div><div class="slot-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">5th</div><div class="slot-dots"><div class="dot"></div><div class="dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">6th</div><div class="slot-dots"><div class="dot"></div><div class="dot filled"></div></div></div>
+        <div class="slot-col"><div class="lbl">7th</div><div class="slot-dots"><div class="dot"></div></div></div>
+        <div class="slot-col"><div class="lbl">8th</div><div class="slot-dots"><div class="dot filled"></div></div></div>
+        <div class="slot-col"><div class="lbl">9th</div><div class="slot-dots"><div class="dot filled"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col">
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 1"></div><div class="level-features"><div class="level-feature"><div class="feature-name">Arcane Recovery</div></div><div class="level-feature"><div class="feature-name">Spellcasting</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 2"></div><div class="level-features"><div class="level-feature"><div class="feature-name">Arcane Tradition: School of Evocation</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 3"></div><div class="level-features"><div class="level-feature"><div class="feature-name">2nd Level Spells</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 4"></div><div class="level-features"><div class="level-feature"><div class="feature-name">ASI: INT &#43;2</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 5"></div><div class="level-features"><div class="level-feature"><div class="feature-name">3rd Level Spells</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 6"></div><div class="level-features"><div class="level-feature"><div class="feature-name">Potent Cantrip</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 7"></div><div class="level-features"><div class="level-feature"><div class="feature-name">4th Level Spells</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 8"></div><div class="level-features"><div class="level-feature"><div class="feature-name">ASI: WIS &#43;2</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 9"></div><div class="level-features"><div class="level-feature"><div class="feature-name">5th Level Spells</div></div></div></div>
+    <div class="level-box"><div class="level-box-header"><span class="lbl">Level</span><input type="text" value="Wizard 10"></div><div class="level-features"><div class="level-feature"><div class="feature-name">Empowered Evocation</div></div></div></div>
+
+  </div>
+
+</div>
+
+</div>
+</body>
+</html>
