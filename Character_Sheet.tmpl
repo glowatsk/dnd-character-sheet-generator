@@ -519,6 +519,7 @@
     <!-- Attacks -->
     <div class="bx">
       <table class="atk-table">
+        <colgroup><col style="width:30%"><col style="width:18%"><col style="width:52%"></colgroup>
         <thead><tr><th>Name</th><th>Atk Bonus</th><th>Damage/Type</th></tr></thead>
         <tbody>
           {{ range .Attacks }}<tr><td><input type="text" value="{{ .Name }}"></td><td><input type="text" value="{{ .Bonus }}"></td><td><input type="text" value="{{ .Damage }}"></td></tr>

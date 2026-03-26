@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/BurntSushi/toml"
 	"github.com/go-rod/rod"
@@ -480,7 +481,7 @@ func generatePDF(htmlPath, pdfPath string) error {
 	if err != nil {
 		return fmt.Errorf("opening page: %w", err)
 	}
-	if err := page.WaitStable(0); err != nil {
+	if err := page.WaitStable(300 * time.Millisecond); err != nil {
 		return fmt.Errorf("waiting for page: %w", err)
 	}
 

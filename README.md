@@ -33,8 +33,8 @@ The following fields are computed from `level`, ability `score` values, and `_pr
 | Passive Perception | `10 + Perception bonus` |
 | Passive Insight | `10 + Insight bonus` |
 | Initiative | DEX modifier |
-| Spell Attack Bonus | proficiency + INT modifier |
-| Spell Save DC | `8 + proficiency + INT modifier` |
+| Spell Attack Bonus | proficiency + spellcasting ability modifier |
+| Spell Save DC | `8 + proficiency + spellcasting ability modifier` |
 
 ## TOML Structure
 
@@ -47,6 +47,7 @@ archetype = "Wizard"
 class = "Wizard"
 level = 10
 xp = "50000"
+spellcasting_ability = "intelligence" # or "wisdom", "charisma"
 
 [stats]
 # Auto-calculated fields can be omitted or left empty.

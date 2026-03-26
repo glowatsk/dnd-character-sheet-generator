@@ -10,13 +10,11 @@
   body {
     font-family: 'Segoe UI', Arial, sans-serif;
     width: 8.5in;
-    margin: 0;
-    padding: 0;
     background: #faf9f6;
   }
 
 
-  input, textarea {
+  input {
     border: none;
     background: transparent;
     width: 100%;
@@ -43,7 +41,6 @@
   .dot.sm { width: 8px; height: 8px; }
   .dot.diamond { border-radius: 0; transform: rotate(45deg); width: 7px; height: 7px; }
   .grow { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-  .grow textarea { flex: 1; font-size: 8px; }
   .racial-traits-box { padding: 0; }
   .racial-traits-box .title { margin-bottom: 0; padding: 1px 2px; }
   .racial-traits-list { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; container-type: size; font-size: min(7px, 3.2cqh); line-height: 1.15; }
@@ -78,7 +75,7 @@
     justify-content: flex-end;
     align-items: center;
   }
-  .header-name input { font-size: 20px; font-weight: bold; text-align: center; flex: 1; display: flex; align-items: center; }
+  .header-name input { font-size: 20px; font-weight: bold; text-align: center; }
   .header-name .lbl { text-align: center; }
   .header-banner {
     grid-column: 2 / 4;
@@ -91,7 +88,6 @@
     grid-column: 2 / 4;
     display: grid;
     grid-template-columns: 1fr 1fr 0.6fr;
-    grid-template-rows: auto auto;
     gap: 3px;
   }
   .hfield {
@@ -132,13 +128,13 @@
     margin-bottom: 2px;
   }
   .bx input { font-size: 11px; text-align: center; }
-  .bx textarea { resize: none; text-align: left; font-size: 9px; }
+
 
 
   .stat-row { display: grid; gap: 4px; }
   .stat-row.c2 { grid-template-columns: 1fr 1fr; }
   .stat-row.c3 { grid-template-columns: 1fr 1fr 1fr; }
-  .stat-row.c4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
 
   .stat-box {
     border: 1.5px solid #444;
@@ -199,7 +195,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 0;
   }
   .ability-left input.score { font-size: 22px; font-weight: bold; width: 50px; text-align: center; }
   .ability-left .mod-circle {
@@ -213,7 +208,7 @@
     background: #fff;
   }
   .ability-left .mod-circle input { font-size: 11px; width: 24px; text-align: center; }
-  .ability-skills { font-size: 7.5px; padding-top: 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; }
+  .ability-skills { font-size: 7.5px; padding-top: 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
   .skill-line {
     align-self: flex-start;
     display: flex;
@@ -262,7 +257,7 @@
   .spell-card-inner { display: flex; flex-direction: column; }
   .spell-card-row {
     display: grid;
-    grid-template-columns: 1.2fr 1.3fr 1fr 0.5fr;
+    grid-template-columns: 1.3fr 1fr 1.2fr 0.5fr;
     gap: 2px 4px;
   }
   .spell-card-row .sc-lbl {
@@ -524,6 +519,7 @@
 
     <div class="bx">
       <table class="atk-table">
+        <colgroup><col style="width:30%"><col style="width:18%"><col style="width:52%"></colgroup>
         <thead><tr><th>Name</th><th>Atk Bonus</th><th>Damage/Type</th></tr></thead>
         <tbody>
           <tr><td><input type="text" value="Quarterstaff"></td><td><input type="text" value="&#43;4"></td><td><input type="text" value="1d6&#43;1 Bludgeoning"></td></tr>
